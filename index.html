@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CampusAccompany AI — Institutional Protest Intelligence &amp; Decision Support</title>
+  <link rel="icon" type="image/png" href="/static/favicon.png">
+  <link rel="apple-touch-icon" href="/static/logo-mark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css?v=10">
+</head>
+<body>
+
+  <!-- Unified Sticky Navbar: Simple for Everyday Users + Dedicated Technical Menu -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand-logo-link" onclick="switchTab('cmd')" title="CampusAccompany AI — Overview &amp; Solution">
+        <img src="/static/logo-horizontal.png" alt="CampusAccompany AI" class="brand-logo logo-on-light">
+        <img src="/static/logo-horizontal-dark.png" alt="CampusAccompany AI" class="brand-logo logo-on-dark">
+      </a>
+
+      <nav class="primary-nav" aria-label="Main navigation">
+        <button class="tab-btn active" data-tab="cmd" onclick="switchTab('cmd')">
+          Overview &amp; Solution <span class="count-tag" id="nav-elev" title="Universities needing attention">0</span>
+        </button>
+        <button class="tab-btn" data-tab="collab" onclick="switchTab('collab')">
+          Action Board <span class="count-tag" id="nav-collab">5</span>
+        </button>
+        <button class="tab-btn" data-tab="rights" onclick="switchTab('rights')">
+          Student Rights &amp; Help
+        </button>
+
+        <div class="nav-more" id="nav-more">
+          <button class="tab-btn nav-more-btn" id="nav-tech-btn" aria-haspopup="true" aria-expanded="false" onclick="toggleTechMenu(event)">
+            <span class="tech-dot"></span>
+            <span id="nav-tech-lbl">For Technical Users</span>
+            <span class="tech-badge">4</span>
+            <span class="caret">&#9662;</span>
+          </button>
+          <div class="nav-menu" role="menu" aria-label="Technical and research modules">
+            <div class="nav-menu-head">Technical &amp; Research Modules</div>
+            <button class="nav-menu-item" role="menuitem" data-tab="analytics" onclick="switchTab('analytics');closeTechMenu()">
+              <b>1. GIS &amp; Risk Dashboard</b>
+              <span>11-campus SA map, 4-factor formula, timelines &amp; reply reception</span>
+            </button>
+            <button class="nav-menu-item" role="menuitem" data-tab="lab" onclick="switchTab('lab');closeTechMenu()">
+              <b>2. Live NLP &amp; Tweet Lab</b>
+              <span>Test any tweet, live multi-source stream &amp; SVM thread simulator</span>
+            </button>
+            <button class="nav-menu-item" role="menuitem" data-tab="intel" onclick="switchTab('intel');closeTechMenu()">
+              <b>3. Model Proof &amp; Statistics</b>
+              <span>PR curve, threshold &tau; lab (n = 3,510), 803k SASM &amp; hypothesis tests</span>
+            </button>
+            <button class="nav-menu-item" role="menuitem" data-tab="ethics" onclick="switchTab('ethics');closeTechMenu()">
+              <b>4. Data Audit &amp; AI Guardrails</b>
+              <span>SCAD/SASM readiness audit, 16-column PII stripping &amp; literature</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="mast-controls">
+        <button class="demo-btn" onclick="startGuidedDemo()" title="Walk through the platform automatically">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><polygon points="2,1 11,6 2,11"/></svg>
+          <span>Guided Tour</span>
+        </button>
+        <button class="mast-btn" id="theme-btn" onclick="toggleTheme()">Dark Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Telemetry Ingestion Bar (Shown automatically in Technical Views) -->
+  <div class="ticker-strip" id="ticker-bar" hidden>
+    <div class="ticker-inner">
+      <div class="ticker-left">
+        <button id="live-btn" class="live-toggle" onclick="toggleLiveStream()" title="Toggle real-time public conversation ingestion">
+          <span class="led"></span>
+          <span id="live-lbl">LIVE: ON</span>
+        </button>
+        <span class="ticker-label" id="tk-status">NEW MESSAGE</span>
+        <span class="ticker-text" id="tk-body">Connecting to campus public feed classifier…</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn btn-sm btn-ghost" onclick="pollLiveTick()">Next message</button>
+        <button class="btn btn-sm btn-ghost" onclick="switchTab('lab')">Open NLP Lab</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="shell">
+
+    <!-- Shared Time Bar: Controls Date for Traffic Light, Map & Technical GIS Dashboard -->
+    <div class="timebar global-timebar" id="global-timebar">
+      <div class="preset-group">
+        <span class="section-kicker">Time Bar &middot; Pick a Moment</span>
+        <div id="wave-presets" style="display:flex;gap:5px;flex-wrap:wrap"></div>
+      </div>
+      <div class="scrubber-wrap">
+        <button class="seg-btn" onclick="stepDate(-1)" aria-label="Previous day">&larr; Prev</button>
+        <input type="range" id="date-slider" min="0" max="0" value="0" aria-label="Date scrubber">
+        <button class="seg-btn" onclick="stepDate(1)" aria-label="Next day">Next &rarr;</button>
+        <span id="date-pill" class="date-readout num">—</span>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: SINGLE-SCREEN HOME (TRAFFIC LIGHT + MAP & SURROUNDS + SOLUTION) -->
+    <!-- ===================================================================== -->
+    <section id="view-cmd" class="view active">
+
+      <!-- 3-Column Single-Screen Workspace: 1. Traffic Light | 2. Map & Surrounds | 3. The Solution -->
+      <div class="home-trio" id="simple-hero">
+
+        <!-- COLUMN 1: THE TRAFFIC LIGHT -->
+        <div class="card home-traffic">
+          <div class="panel-eyebrow">
+            <span class="eyebrow-num">1</span>
+            <span>TRAFFIC LIGHT &middot; CAMPUS STATUS</span>
+          </div>
+
+          <div class="traffic-picker-row">
+            <div style="flex:1;min-width:0">
+              <label for="simple-campus" class="picker-label">Choose a university</label>
+              <select id="simple-campus" class="hero-select" aria-label="Choose a university"></select>
+            </div>
+            <div class="traffic-date-box">
+              <span class="mut small">Date</span>
+              <b id="simple-date" class="num">—</b>
+            </div>
+          </div>
+
+          <div class="traffic-main">
+            <div class="hero-light" id="simple-light" aria-hidden="true">
+              <i class="lamp lamp-red"></i>
+              <i class="lamp lamp-amber"></i>
+              <i class="lamp lamp-green"></i>
+            </div>
+            <div class="hero-answer">
+              <div class="hero-status" id="simple-status">Loading…</div>
+              <div class="hero-sentence" id="simple-sentence">Checking what students are saying.</div>
+              <div class="hero-trend" id="simple-trend"></div>
+            </div>
+          </div>
+
+          <div class="traffic-metrics">
+            <div class="t-metric t-metric-topic">
+              <div class="hc-kicker">Main topic</div>
+              <div class="hc-big" id="simple-topic" style="color:var(--cyan-ink)">—</div>
+              <div class="hc-small" id="simple-topic-sub"></div>
+            </div>
+            <div class="t-metric t-metric-score">
+              <div class="hc-kicker">Worry score</div>
+              <div class="hc-big"><span id="simple-score" class="num">—</span><span class="hc-unit"> / 100</span></div>
+              <div class="hc-meter"><i id="simple-score-bar"></i></div>
+              <div class="hc-small">Public volume &amp; tone</div>
+            </div>
+          </div>
+
+          <div class="traffic-legend">
+            <span><i class="dot green"></i> Calm</span>
+            <span><i class="dot amber"></i> Rising worry</span>
+            <span><i class="dot red"></i> Act &amp; talk today</span>
+          </div>
+        </div>
+
+        <!-- COLUMN 2: MAP & SURROUNDING AREAS IN DANGER -->
+        <div class="card home-map-card">
+          <div class="map-card-top">
+            <div class="panel-eyebrow">
+              <span class="eyebrow-num">2</span>
+              <span>MAP &amp; SURROUNDING AREAS</span>
+            </div>
+            <div class="map-zoom-group" role="tablist" aria-label="Map zoom region">
+              <button class="seg-btn map-zoom-btn active" data-zoom="sa" onclick="setMapZoom('sa')">SA</button>
+              <button class="seg-btn map-zoom-btn" data-zoom="gp" onclick="setMapZoom('gp')">Gauteng</button>
+              <button class="seg-btn map-zoom-btn" data-zoom="wc" onclick="setMapZoom('wc')">W. Cape</button>
+              <button class="seg-btn map-zoom-btn" data-zoom="local" onclick="setMapZoom('local')">Surrounds</button>
+            </div>
+          </div>
+
+          <div class="home-map-wrap">
+            <svg id="home-sa-map" viewBox="0 0 400 245" width="100%"></svg>
+            <div class="map-mini-key">
+              <span><i class="halo-key red"></i> Danger zone</span>
+              <span><i class="halo-key amber"></i> Caution zone</span>
+              <span><i class="spill-key"></i> Nearby campus spillover</span>
+            </div>
+          </div>
+
+          <div class="surr-box">
+            <div class="surr-head">
+              <span class="surr-title">Surrounding streets &amp; suburbs</span>
+              <span id="home-surr-badge" class="chip Low">All Safe</span>
+            </div>
+            <div id="home-surrounds" class="surr-grid"></div>
+            <div id="home-nearby-spill" class="nearby-spill"></div>
+          </div>
+        </div>
+
+        <!-- COLUMN 3: THE SOLUTION (STRUCTURED 1-2-3 ON ONE SCREEN) -->
+        <div class="card home-solution" id="solution">
+          <div class="sol-top">
+            <div>
+              <div class="panel-eyebrow">
+                <span class="eyebrow-num">3</span>
+                <span>THE SOLUTION &middot; CLEAR 3-STEP PLAN</span>
+              </div>
+              <h2 class="sol-heading">What <span id="sol-campus">this university</span> should do now</h2>
+            </div>
+            <span id="sol-sla" class="chip Low">Routine</span>
+          </div>
+
+          <div class="sol-stack">
+            <!-- Step 1: Immediate Fix -->
+            <div class="sol-row">
+              <div class="sol-badge">1</div>
+              <div class="sol-content">
+                <div class="sol-kicker">STEP 1 &middot; FIX THE MAIN ISSUE EARLY</div>
+                <div class="sol-action-headline" id="simple-action">—</div>
+                <div class="sol-action-sub" id="sol-fix-detail">—</div>
+              </div>
+            </div>
+
+            <!-- Step 2: Who Does What Together -->
+            <div class="sol-row">
+              <div class="sol-badge">2</div>
+              <div class="sol-content">
+                <div class="sol-kicker">STEP 2 &middot; WHO WORKS TOGETHER</div>
+                <div class="sol-roles-grid">
+                  <div class="sol-role-box">
+                    <b>University Leaders</b>
+                    <span id="sol-role-mgmt">—</span>
+                  </div>
+                  <div class="sol-role-box">
+                    <b>Student Leaders (SRC)</b>
+                    <span id="sol-role-src">—</span>
+                  </div>
+                  <div class="sol-role-box">
+                    <b>Support &amp; Safety</b>
+                    <span id="sol-role-sup">—</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 3: Student Relief & Surrounding Safety -->
+            <div class="sol-row">
+              <div class="sol-badge">3</div>
+              <div class="sol-content">
+                <div class="sol-kicker">STEP 3 &middot; STUDENT HELP &amp; SAFE SURROUNDING ACCESS</div>
+                <div class="sol-outcome-grid">
+                  <div class="sol-out-box relief">
+                    <b>Help Desk Activated</b>
+                    <span id="sol-help-desk">—</span>
+                  </div>
+                  <div class="sol-out-box goal">
+                    <b>Surrounding Safety &amp; Goal</b>
+                    <span id="sol-outcome">Solves grievances early through dialogue — keeping campus and surrounding roads safe.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sol-actions">
+            <button class="btn sol-cta-main" onclick="switchTab('collab');escalateToCollab()">+ Start Joint Action Plan</button>
+            <button class="btn btn-ghost" onclick="switchTab('collab')">Action Board</button>
+            <button class="btn btn-ghost" onclick="switchTab('rights')">Student Help</button>
+            <button class="btn btn-ghost" onclick="jumpToTweetAnalyzer()">Test a Post</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TECHNICAL MODULE 1: FULL GIS & RISK ANALYTICS DASHBOARD               -->
+    <!-- ===================================================================== -->
+    <section id="view-analytics" class="view">
+      <div class="tech-guide-banner">
+        <div>
+          <div class="tech-guide-title">Technical Module 1 &middot; GIS, Surrounding Exposure &amp; Risk Formula</div>
+          <div class="tech-guide-sub">How to read this dashboard: <b>Left</b> shows the national &amp; precinct map with surrounding danger zones; <b>Right</b> breaks down the exact <span class="mono">0–100</span> score, surrounding street exposure, official reply sentiment, and 75-day trend.</div>
+        </div>
+        <span id="syn-badge" class="meta-tag amber" style="display:none">SASM-SCHEMA SYNTHETIC CORPUS</span>
+      </div>
+
+      <div id="detail-wrap" class="detail-wrap">
+      <!-- 4 Primary KPIs -->
+      <div class="grid g-kpi" style="margin-bottom:12px">
+        <div class="kpi">
+          <div class="kpi-label">National Mean Score (11 Campuses)</div>
+          <div class="kpi-val num" id="kpi-nat-risk">—</div>
+          <div class="kpi-sub" id="kpi-elev-txt">—</div>
+        </div>
+        <div class="kpi" style="border-top-color:#06b6d4">
+          <div class="kpi-label">Selected Institution Risk</div>
+          <div class="kpi-val num" id="kpi-camp-risk">—</div>
+          <div class="kpi-sub"><span id="kpi-camp-band" class="chip Low">Low</span> <span id="kpi-camp-name" class="mut"></span></div>
+        </div>
+        <div class="kpi" style="border-top-color:#f59e0b">
+          <div class="kpi-label">Dominant 72h Grievance</div>
+          <div class="kpi-val" id="kpi-top-topic" style="font-size:19px">—</div>
+          <div class="kpi-sub"><span id="kpi-top-share" class="num">—</span> · <span id="kpi-cal-phase" class="mut">—</span></div>
+        </div>
+        <div class="kpi" style="border-top-color:#10b981">
+          <div class="kpi-label">Calibrated 72h Disruption Signal</div>
+          <div class="kpi-val num" id="kpi-platt">—</div>
+          <div class="kpi-sub"><span id="kpi-vol-z" class="num">—</span> · <span id="kpi-esc-share" class="num">—</span> rhetoric</div>
+        </div>
+      </div>
+
+      <div class="grid g-cmd">
+        <!-- Left Column: Provincial GIS Map, Alert Centre, Ranked List -->
+        <aside class="grid">
+          <div class="card" id="card-map">
+            <div class="card-head" style="flex-wrap:wrap">
+              <h2 class="card-title">Provincial &amp; Precinct GIS Monitor</h2>
+              <div style="display:flex;gap:3px">
+                <button class="seg-btn map-zoom-btn active" data-zoom="sa" style="padding:2px 6px;font-size:10.5px" onclick="setMapZoom('sa')">SA</button>
+                <button class="seg-btn map-zoom-btn" data-zoom="gp" style="padding:2px 6px;font-size:10.5px" onclick="setMapZoom('gp')">Gauteng</button>
+                <button class="seg-btn map-zoom-btn" data-zoom="wc" style="padding:2px 6px;font-size:10.5px" onclick="setMapZoom('wc')">W. Cape</button>
+                <button class="seg-btn map-zoom-btn" data-zoom="local" style="padding:2px 6px;font-size:10.5px" onclick="setMapZoom('local')">Surrounds</button>
+              </div>
+            </div>
+            <svg id="sa-map" viewBox="0 0 400 290" width="100%"></svg>
+            <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:10.5px;flex-wrap:wrap;gap:4px" class="mut mono">
+              <span><i class="dot" style="background:var(--low)"></i> Low &lt;25</span>
+              <span><i class="dot" style="background:var(--med)"></i> Med 25-50</span>
+              <span><i class="dot" style="background:var(--high)"></i> High 50-75</span>
+              <span><i class="dot" style="background:var(--crit)"></i> Crit &ge;75</span>
+              <span><i class="halo-key red"></i> Danger Halo</span>
+            </div>
+          </div>
+
+          <div class="card" id="card-alerts">
+            <div class="card-head">
+              <h2 class="card-title">Active Alert Centre</h2>
+              <span class="mut small mono" id="alert-count">0 active</span>
+            </div>
+            <div id="alert-centre"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Institutions Ranked by Risk</h2>
+              <span class="mut small mono" id="total-3d-posts">—</span>
+            </div>
+            <div id="campus-list" class="campus-list"></div>
+          </div>
+        </aside>
+
+        <!-- Right Workspace -->
+        <div class="grid">
+
+          <!-- Notebook AI Analyst Summary & Action Brief (PDF 1 Module 8) -->
+          <div class="card" id="card-brief">
+            <div class="card-head">
+              <h2 class="card-title">Notebook AI Analyst Readout · <span id="focus-title" style="color:var(--ink)">—</span></h2>
+              <button class="btn btn-sm" onclick="escalateToCollab()">Route to Stakeholder Workflow</button>
+            </div>
+            <div class="sub-tile" style="margin-bottom:10px;border-left:3px solid var(--accent-2)">
+              <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px">
+                <span class="section-kicker" style="color:var(--accent-2)">Deterministic Analyst Summary</span>
+                <span class="mono small" id="br-delta">—</span>
+              </div>
+              <div id="br-narrative" style="font-size:12.5px;color:var(--ink-2)">—</div>
+            </div>
+            <div class="grid g-3">
+              <div class="sub-tile">
+                <div class="section-kicker">Primary Issue</div>
+                <div style="font-weight:700;font-size:14px;margin:2px 0" id="br-topic">—</div>
+                <div class="small mut"><span id="br-posts" class="mono">—</span> · <span id="br-topic-pct" class="mono">—</span></div>
+              </div>
+              <div class="sub-tile">
+                <div class="section-kicker">Leading Factor</div>
+                <div style="font-weight:700;font-size:14px;margin:2px 0" id="br-driver">—</div>
+                <div class="small mut">Contribution: <span id="br-pts" class="mono">—</span></div>
+              </div>
+              <div class="sub-tile">
+                <div class="section-kicker">Recommended Protocol</div>
+                <div style="font-weight:600;font-size:12.5px;margin:2px 0" id="br-action">—</div>
+                <div class="small mut" id="br-hist">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Surrounding Precinct Danger Zones & Metro Spillover Matrix -->
+          <div class="card" id="card-surrounds">
+            <div class="card-head" style="flex-wrap:wrap">
+              <div>
+                <h2 class="card-title">Surrounding Areas in Danger &amp; Metro Campus Spillover</h2>
+                <div class="small mut">Tracks adjacent suburbs, main commuter roads, student residences, and neighbouring universities within 35 km.</div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center">
+                <span id="tech-surr-badge" class="chip Low">Perimeter Clear</span>
+                <button class="seg-btn" onclick="setMapZoom('local')">Zoom Map to Surrounds</button>
+              </div>
+            </div>
+            <div id="tech-surrounds"></div>
+          </div>
+
+          <!-- Gauge + 4-Factor Formula + Operational Indicators -->
+          <div class="grid g-gauge" id="card-factors">
+            <div class="card" style="text-align:center;display:flex;flex-direction:column;justify-content:space-between">
+              <div class="card-head">
+                <h2 class="card-title">Composite Risk Score</h2>
+                <span id="gauge-chip" class="chip Low">Low</span>
+              </div>
+              <svg id="risk-gauge" viewBox="0 0 240 144" width="100%"></svg>
+              <div id="gauge-alert" style="font-weight:700;font-size:12.5px">Normal</div>
+            </div>
+
+            <div class="card">
+              <div class="card-head" style="flex-wrap:wrap">
+                <div>
+                  <h2 class="card-title">Transparent 4-Factor Formula &amp; Operational Context</h2>
+                  <div class="small mut"><b>Plain meaning:</b> 40% Escalation words (<b>E</b>) + 25% Post surge (<b>V</b>) + 20% Negative mood (<b>N</b>) + 15% Recent 30-day history (<b>H</b>).</div>
+                </div>
+                <span class="chip neutral mono">100 × (0.40E + 0.25V + 0.20N + 0.15H)</span>
+              </div>
+              <div id="factor-stacked" class="stacked-bar"></div>
+              <div id="factor-bars"></div>
+              <div class="section-kicker" style="margin:10px 0 6px">Operational &amp; Calendar Stressors</div>
+              <div id="op-indicators" class="op-grid"></div>
+            </div>
+          </div>
+
+          <!-- Stakeholder Communication Reception Analysis (PDF 1 Module 5) -->
+          <div class="card" id="card-reception">
+            <div class="card-head">
+              <h2 class="card-title">Stakeholder Communication Reception (Official Notice → Student Replies)</h2>
+              <span class="chip neutral mono" id="comm-vol">0 replies</span>
+            </div>
+            <div class="grid g-2">
+              <div class="sub-tile">
+                <div class="section-kicker">Latest Institutional / SRC Communication</div>
+                <div id="comm-stmt" style="font-weight:600;margin:4px 0 8px;font-size:12.5px">—</div>
+                <div class="section-kicker">NLP-Summarised Reply Concerns</div>
+                <div id="comm-concerns" style="margin-top:4px;display:flex;gap:5px;flex-wrap:wrap"></div>
+              </div>
+              <div class="sub-tile">
+                <div class="section-kicker">Student Reply Reception Balance</div>
+                <div class="stacked-bar" style="margin:6px 0 6px;height:11px" id="comm-bar"></div>
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:8px" class="mono">
+                  <span id="comm-neg-lbl" style="color:var(--high)">Negative: 0%</span>
+                  <span id="comm-pos-lbl" style="color:var(--low)">Constructive: 0%</span>
+                </div>
+                <div class="section-kicker">Highest-Engagement Student Reply</div>
+                <div id="comm-sample" class="small mut" style="margin-top:3px;font-style:italic">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Event Evolution Chain + 75-Day Risk Timeline (PDF 1 Module 9) -->
+          <div class="card chart-box">
+            <div class="card-head">
+              <h2 class="card-title">Escalation Evolution Chain &amp; 75-Day Trajectory</h2>
+              <span class="mut small">Dashed vertical lines = documented campus disruption events</span>
+            </div>
+            <div id="event-chain" class="chain-strip"></div>
+            <div id="tl-tip" class="chart-tip"></div>
+            <svg id="tl-svg" viewBox="0 0 820 195" width="100%"></svg>
+          </div>
+
+          <!-- Grievance Themes + 7-Axis Emotion Profile -->
+          <div class="grid g-2">
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">Topic Distribution (Last 72h)</h2>
+                <span class="mut small">Share of mentions</span>
+              </div>
+              <div id="topic-bars"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2 class="card-title">7-Dimension Affect Profile (Last 72h)</h2>
+                <span id="emo-balance" class="mut small mono">—</span>
+              </div>
+              <div style="display:grid;grid-template-columns:180px 1fr;gap:10px;align-items:center">
+                <svg id="emo-radar" viewBox="0 0 200 200" width="100%"></svg>
+                <div id="emo-bars"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Anonymised Public Signal Sample -->
+          <div class="card">
+            <div class="card-head">
+              <h2 class="card-title">Anonymised Campus Conversation Sample (Zero Handles / PII)</h2>
+              <div style="display:flex;gap:4px">
+                <button class="seg-btn active" onclick="filterFeed('all',this)">All</button>
+                <button class="seg-btn" onclick="filterFeed('flagged',this)">Escalation Signals</button>
+                <button class="seg-btn" onclick="filterFeed('safe',this)">Benign Keyword</button>
+              </div>
+            </div>
+            <div id="feed-cards" class="feed-list"></div>
+          </div>
+
+        </div>
+      </div>
+      </div><!-- /detail-wrap -->
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: LIVE FEED, SCENARIO SIMULATOR & NLP SANDBOX                   -->
+    <!-- ===================================================================== -->
+    <section id="view-lab" class="view">
+      <div class="tech-guide-banner">
+        <div>
+          <div class="tech-guide-title">Technical Module 2 &middot; Live NLP Classifier &amp; Thread Escalation Lab</div>
+          <div class="tech-guide-sub"><b>Why this matters:</b> Simple keyword filters raise false alarms on harmless posts like <i>"Wi-Fi shutdown for maintenance"</i>. Test below how our context-trained SVM separates harmless campus notices from real blockade calls.</div>
+        </div>
+      </div>
+      <div class="grid">
+
+        <!-- Live Multi-Source Social Feed (PDF 1 Module 1) -->
+        <div class="card" id="card-livestream">
+          <div class="card-head">
+            <h2 class="card-title">Live Multi-Source Public Stream (X/Twitter · Official Notices · SRC · News)</h2>
+            <div style="display:flex;gap:6px;align-items:center">
+              <span class="mut small mono" id="live-stream-count">0 ingested</span>
+              <button class="seg-btn" onclick="pollLiveTick()">Ingest Next Now</button>
+            </div>
+          </div>
+          <div id="live-stream-list" class="feed-list" style="max-height:190px"></div>
+        </div>
+
+        <!-- Thread Escalation & Dialogue Simulator -->
+        <div class="card" id="sim-card">
+          <div class="card-head" style="flex-wrap:wrap">
+            <h2 class="card-title">Thread Escalation &amp; De-Escalation Simulator (Scored Live by Trained SVM)</h2>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <select id="sim-campus" aria-label="Select university"></select>
+              <select id="sim-scen" aria-label="Select scenario"></select>
+              <button class="btn" onclick="simPlay()">Play Thread</button>
+              <button class="btn btn-ghost" onclick="simStep()">Step +1</button>
+              <button class="btn btn-ghost" onclick="simPause()">Pause</button>
+              <button class="btn btn-ghost" onclick="simReset()">Reset</button>
+              <select id="sim-speed" aria-label="Playback speed">
+                <option value="1">1.0x</option>
+                <option value="2">2.0x</option>
+                <option value="0.6">0.6x</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="sim-alert" class="sub-tile" style="display:none;margin-bottom:10px;border-left:4px solid var(--crit);font-weight:600"></div>
+
+          <div class="grid g-sim">
+            <div>
+              <div class="mut small" id="sim-blurb" style="margin-bottom:6px"></div>
+              <div id="sim-thread" class="sim-thread"></div>
+            </div>
+
+            <div class="sub-tile">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <span class="section-kicker">Simulated Thread Risk</span>
+                <span id="sim-band" class="chip Low">Low</span>
+              </div>
+              <div style="display:flex;align-items:baseline;gap:10px">
+                <span class="num" id="sim-risk" style="font-size:38px;font-weight:700;line-height:1">0</span>
+                <span id="sim-status" style="font-weight:600;color:var(--mut)">Normal</span>
+              </div>
+              <div class="meter"><i id="sim-needle" style="left:0%"></i></div>
+
+              <div class="section-kicker" style="margin-bottom:4px">Thread Risk Trajectory</div>
+              <svg id="sim-spark" viewBox="0 0 320 72" width="100%" style="background:var(--panel);border:1px solid var(--line);margin-bottom:10px"></svg>
+
+              <div class="grid g-3" style="margin-bottom:10px">
+                <div class="card" style="padding:7px;text-align:center">
+                  <div class="section-kicker">Posts</div>
+                  <div class="num" id="sim-c1" style="font-size:18px;font-weight:700">0</div>
+                </div>
+                <div class="card" style="padding:7px;text-align:center">
+                  <div class="section-kicker">Signals</div>
+                  <div class="num" id="sim-c2" style="font-size:18px;font-weight:700;color:var(--crit)">0</div>
+                </div>
+                <div class="card" style="padding:7px;text-align:center">
+                  <div class="section-kicker">False Alarms Saved</div>
+                  <div class="num" id="sim-c3" style="font-size:18px;font-weight:700;color:var(--low)">0</div>
+                </div>
+              </div>
+
+              <div class="card" style="padding:9px 11px">
+                <div class="section-kicker">Dialogue Protocol</div>
+                <div id="sim-action" style="font-size:12px;font-weight:600;margin-top:2px">Press Play Thread to score replies in sequence.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Context-Aware NLP Sandbox -->
+        <div class="card" id="card-nlp">
+          <div class="card-head" style="flex-wrap:wrap">
+            <h2 class="card-title">Context-Aware Escalation Classifier vs. Naive Keyword Rule</h2>
+            <div style="display:flex;gap:4px;flex-wrap:wrap">
+              <button class="seg-btn" onclick="runSample(0)">Gate Shutdown</button>
+              <button class="seg-btn" onclick="runSample(1)">Wi-Fi Shutdown (Benign)</button>
+              <button class="seg-btn" onclick="runSample(2)">Sanctioned March</button>
+              <button class="seg-btn" onclick="runSample(3)">Library Study Occupy</button>
+              <button class="seg-btn" onclick="runSample(4)">NSFAS Complaint</button>
+              <button class="seg-btn" onclick="runSample(5)">Class Boycott</button>
+            </div>
+          </div>
+
+          <div class="grid g-2">
+            <div>
+              <textarea id="nlp-input" rows="3" style="width:100%;margin-bottom:8px" placeholder="Paste any public post to inspect context scoring, spell-normalisation, and surrogate word weights…"></textarea>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <button class="btn" onclick="analyzePost()">Evaluate Context &amp; Attribution</button>
+                <span class="mut small mono">SpellFixer + Calibrated SVM + Logistic Surrogate</span>
+              </div>
+              <div id="nlp-meta-chips" style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"></div>
+            </div>
+
+            <div id="nlp-output">
+              <div class="sub-tile" style="height:100%;display:flex;flex-direction:column;justify-content:center">
+                <div style="font-weight:700">Select a test case above or enter custom text</div>
+                <div class="mut small">Compares calibrated context probability against static keyword matching and exposes word-level coefficients.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: PROTEST INTELLIGENCE & NOTEBOOK MODEL DIAGNOSTICS             -->
+    <!-- ===================================================================== -->
+    <section id="view-intel" class="view">
+      <div class="tech-guide-banner">
+        <div>
+          <div class="tech-guide-title">Technical Module 3 &middot; Model Proof, Precision–Recall &amp; Statistical Evidence</div>
+          <div class="tech-guide-sub"><b>Key takeaway:</b> Tested on <b>3,510 held-out posts</b> and <b>803,563 SASM tweets</b>. High/Critical risk alerts show an <b>8.0&times; higher real incident rate within 72 hours</b> than Low days, with <b>0% false alarms</b> on benign keyword posts at <span class="mono">&tau; = 0.198</span>.</div>
+        </div>
+      </div>
+
+      <!-- 4 Dataset Audit KPIs -->
+      <div class="grid g-kpi" style="margin-bottom:12px">
+        <div class="kpi">
+          <div class="kpi-label">SASM 2015–16 Corpus (HSRC)</div>
+          <div class="kpi-val num">803,563</div>
+          <div class="kpi-sub">803,562 parsed · 1 malformed isolated</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">SCAD SA Conflict Records</div>
+          <div class="kpi-val num">1,133</div>
+          <div class="kpi-sub">1990–2017 · 1,086 linked org records</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Oct 2015 Surge Concentration</div>
+          <div class="kpi-val num">57.8%</div>
+          <div class="kpi-sub">464,435 tweets · 344k in 72h peak</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">DHET Repair Cost Context</div>
+          <div class="kpi-val num">R32.79M</div>
+          <div class="kpi-sub">Reported across 21 SA universities</div>
+        </div>
+      </div>
+
+      <!-- NEW: Interactive Notebook Model Lab (Live Held-Out Test Set PR Curve & Threshold Slider!) -->
+      <div class="card" id="card-modellab" style="margin-bottom:12px">
+        <div class="card-head" style="flex-wrap:wrap">
+          <h2 class="card-title">Notebook Model Diagnostics · Interactive Decision Threshold Lab (Held-Out Test Set n = 3,510)</h2>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="section-kicker">Threshold τ</span>
+            <input type="range" id="tau-slider" min="0" max="36" value="6" oninput="updateTauExplorer()" style="width:160px">
+            <span class="date-readout mono" id="tau-val" style="min-width:64px">0.198</span>
+            <button class="seg-btn" onclick="resetTau()">Reset (0.198)</button>
+          </div>
+        </div>
+
+        <div class="grid g-3">
+          <div>
+            <div class="section-kicker" style="margin-bottom:4px">Test Precision–Recall Curve</div>
+            <svg id="pr-svg" viewBox="0 0 320 190" width="100%" style="background:var(--panel-alt);border:1px solid var(--line)"></svg>
+          </div>
+
+          <div class="sub-tile">
+            <div class="section-kicker" style="margin-bottom:6px">Live Test Metrics at Selected τ</div>
+            <div id="tau-metrics"></div>
+          </div>
+
+          <div class="sub-tile">
+            <div class="section-kicker" style="margin-bottom:6px">2×2 Test Confusion Matrix &amp; Benign Keyword Test</div>
+            <div id="tau-cm"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g-2" style="margin-bottom:12px">
+        <!-- SASM Oct 2015 Empirical Surge -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">SASM Empirical Audit · 21–23 October 2015 Surge</h2>
+            <span class="chip High">74.1% of Oct 2015 in 72h</span>
+          </div>
+          <div id="oct15-chart"></div>
+          <div class="sub-tile" style="margin-top:8px">
+            <div class="small"><b>Analytical Takeaway:</b> Campaign volume spikes sharply during national flashpoints (<span class="mono">#FeesMustFall</span>), but social volume alone cannot measure physical crowd size or property damage.</div>
+          </div>
+        </div>
+
+        <!-- Early Warning Incident Lift & Candidate Classifiers -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">3-Day Early-Warning Lift &amp; Time-Aware CV Candidates</h2>
+            <span class="chip Low">8.0x Incident Lift (High/Crit vs Low)</span>
+          </div>
+          <div class="grid g-2">
+            <div>
+              <div class="section-kicker" style="margin-bottom:6px">Incident Rate Within 72h</div>
+              <div id="band-lift-bars"></div>
+            </div>
+            <div>
+              <div class="section-kicker" style="margin-bottom:6px">5-Fold Expanding-Window CV</div>
+              <div id="cv-cand-table"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2015-2016 Monthly Campaign & Escalation Explorer -->
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-head" style="flex-wrap:wrap">
+          <h2 class="card-title">2015–2016 Monthly Campaign &amp; Escalation Volume</h2>
+          <div id="camp-filter-chips" style="display:flex;gap:4px;flex-wrap:wrap"></div>
+        </div>
+        <svg id="monthly-svg" viewBox="0 0 900 200" width="100%"></svg>
+      </div>
+
+      <!-- Statistical Hypothesis Tests (Notebook Sec 5) + Grievance Matrix + Per-Campus Equity -->
+      <div class="grid g-2">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Grievance Theme Matrix (11 Topics)</h2>
+            <select id="topic-sort" onchange="renderIntelTopics()" style="padding:2px 7px;font-size:11px">
+              <option value="count">Sort: Volume</option>
+              <option value="esc_share">Sort: Escalation Share</option>
+              <option value="negativity">Sort: Negative Affect</option>
+            </select>
+          </div>
+          <div id="intel-topic-matrix"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Formal Non-Parametric Statistical Evidence (Notebook Sec 5 &amp; 9)</h2>
+            <span class="mut small mono">α = 0.05</span>
+          </div>
+          <table class="data-table" id="stat-tests-table"></table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: STAKEHOLDER WORKFLOW (ALL 6 DIRISA USERS)                     -->
+    <!-- ===================================================================== -->
+    <section id="view-collab" class="view">
+      <div class="plain-intro"><b>What is this page?</b> A shared to-do board. When students are worried, the university, student leaders and helpers each see what they need to do, and move cards from left to right as things get fixed.</div>
+
+      <div class="timebar">
+        <div class="preset-group">
+          <span class="section-kicker">Stakeholder Filter</span>
+          <button class="seg-btn active" onclick="filterCollab('ALL',this)">All Stakeholders (6)</button>
+          <button class="seg-btn" onclick="filterCollab('Management',this)">University Management</button>
+          <button class="seg-btn" onclick="filterCollab('Student Affairs',this)">Student Affairs</button>
+          <button class="seg-btn" onclick="filterCollab('SRC',this)">SRC</button>
+          <button class="seg-btn" onclick="filterCollab('Security',this)">Campus Security (Safety)</button>
+          <button class="seg-btn" onclick="filterCollab('Sasria',this)">Sasria</button>
+          <button class="seg-btn" onclick="filterCollab('DHET',this)">DHET</button>
+        </div>
+        <button class="btn" onclick="openCollabModal()">+ Log Joint Dialogue Item</button>
+      </div>
+
+      <!-- 4-Band Response Protocol -->
+      <div class="grid g-4" style="margin-bottom:12px">
+        <div class="card" style="border-top:3px solid var(--low)">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span class="chip Low">Low · &lt;25</span><span class="mono small mut">Routine</span></div>
+          <div style="font-weight:700">Open Listening</div>
+          <div class="mut small">Maintain standard SRC and helpdesk feedback channels.</div>
+        </div>
+        <div class="card" style="border-top:3px solid var(--med)">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span class="chip Medium">Medium · 25–50</span><span class="mono small mut">&lt; 48h SLA</span></div>
+          <div style="font-weight:700">Public Acknowledgment</div>
+          <div class="mut small">Publish transparent status FAQ and resolution schedule.</div>
+        </div>
+        <div class="card" style="border-top:3px solid var(--high)">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span class="chip High">High · 50–75</span><span class="mono small mut">&lt; 24h SLA</span></div>
+          <div style="font-weight:700">SRC–Student Affairs Table</div>
+          <div class="mut small">Convene joint working session within 24 hours on primary grievance.</div>
+        </div>
+        <div class="card" style="border-top:3px solid var(--crit)">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span class="chip Critical">Critical · ≥75</span><span class="mono small mut">Immediate</span></div>
+          <div style="font-weight:700">Executive Mediation</div>
+          <div class="mut small">Ombud-led dialogue, relief desks, safety &amp; Sasria risk stewardship.</div>
+        </div>
+      </div>
+
+      <!-- 4-Column Workflow Board -->
+      <div class="kanban" id="collab-board"></div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 5: STUDENT RIGHTS, EDUCATION & SUPPORT                           -->
+    <!-- ===================================================================== -->
+    <section id="view-rights" class="view">
+      <div class="plain-intro"><b>What is this page?</b> Students are allowed to protest peacefully. This page explains that right and lists places students can get help.</div>
+
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-head">
+          <h2 class="card-title">Analytical &amp; Ethical Distinction Framework (HSRC / Luescher, 2025)</h2>
+          <span class="chip Low">Section 17 Constitutional Protection</span>
+        </div>
+        <div class="grid g-4">
+          <div class="sub-tile" style="border-top:3px solid var(--low)">
+            <div class="section-kicker">Category 1</div>
+            <div style="font-weight:700;margin:2px 0">Strong Criticism &amp; Grievance</div>
+            <div class="mut small">Anger, frustration, and campaign hashtags are protected expression — never scored as threats.</div>
+          </div>
+          <div class="sub-tile" style="border-top:3px solid var(--accent-2)">
+            <div class="section-kicker">Category 2</div>
+            <div style="font-weight:700;margin:2px 0">Peaceful Assembly</div>
+            <div class="mut small">Constitutional right under Section 17 to assemble, demonstrate, and present petitions peacefully and unarmed.</div>
+          </div>
+          <div class="sub-tile" style="border-top:3px solid var(--med)">
+            <div class="section-kicker">Category 3</div>
+            <div style="font-weight:700;margin:2px 0">Operational Disruption</div>
+            <div class="mut small">Gate blockades or shutdown mobilisation prompt early mediation — never automated disciplinary sanction.</div>
+          </div>
+          <div class="sub-tile" style="border-top:3px solid var(--crit)">
+            <div class="section-kicker">Category 4</div>
+            <div style="font-weight:700;margin:2px 0">Harm &amp; Trauma Prevention</div>
+            <div class="mut small">Early dialogue prevents security clashes, psychological trauma (Greeff et al., 2021), and infrastructure loss.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g-2" style="margin-bottom:12px">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Peaceful Assembly &amp; Dialogue Readiness Checklist</h2>
+            <span class="chip Low mono" id="chk-pct">50% Ready</span>
+          </div>
+          <div style="display:grid;grid-template-columns:115px 1fr;gap:14px;align-items:center">
+            <svg id="chk-ring" viewBox="0 0 120 120" width="100%"></svg>
+            <div id="chk-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Institutional Engagement Comparison (Omodan, 2023)</h2>
+            <span class="mut small">Evidence-informed response patterns</span>
+          </div>
+          <div class="grid" style="gap:8px">
+            <div class="sub-tile" style="border-left:3px solid var(--low)">
+              <div style="font-weight:700;color:var(--low)">Constructive: Early Co-Design &amp; Transparency</div>
+              <div class="small mut">Share funding/operational constraints openly with SRCs; agree on verifiable 24–48h milestones.</div>
+            </div>
+            <div class="sub-tile" style="border-left:3px solid var(--crit)">
+              <div style="font-weight:700;color:var(--crit)">Counter-Productive: Administrative Silence &amp; Securitisation</div>
+              <div class="small mut">Ignoring early administrative bottlenecks until blockades form, then responding solely with force.</div>
+            </div>
+            <div class="sub-tile" style="border-left:3px solid var(--accent-2)">
+              <div style="font-weight:700;color:var(--accent-2)">Constructive: Protected Memorandum Protocol</div>
+              <div class="small mut">Designated executive receiver, unarmed student marshals, and binding written response window.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head" style="flex-wrap:wrap">
+          <h2 class="card-title">Campus Support &amp; Grievance Resolution Directory</h2>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            <button class="seg-btn active" onclick="filterSupport('all',this)">All Channels</button>
+            <button class="seg-btn" onclick="filterSupport('fin',this)">Funding &amp; Debt</button>
+            <button class="seg-btn" onclick="filterSupport('well',this)">Trauma &amp; Wellness</button>
+            <button class="seg-btn" onclick="filterSupport('gov',this)">Ombud &amp; Legal</button>
+            <button class="seg-btn" onclick="filterSupport('res',this)">Housing &amp; Nutrition</button>
+          </div>
+        </div>
+        <div id="support-grid" class="grid g-3"></div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 6: DATASET READINESS (PDF 2), GUARDRAILS & LITERATURE            -->
+    <!-- ===================================================================== -->
+    <section id="view-ethics" class="view">
+      <div class="tech-guide-banner">
+        <div>
+          <div class="tech-guide-title">Technical Module 4 &middot; Dataset Readiness Audit &amp; Privacy Guardrails</div>
+          <div class="tech-guide-sub"><b>Our 3 strict rules:</b> <b>1.</b> All 16 personal identifier columns (<span class="mono">@handles</span>, IDs, profiles) are stripped before scoring &middot; <b>2.</b> Only whole campuses are measured, never individual students &middot; <b>3.</b> Humans always review alerts for peaceful dialogue.</div>
+        </div>
+      </div>
+
+      <!-- NEW: Dataset Readiness & Capability Assessment (PDF 2: "Proceed with conditions") -->
+      <div class="card" id="card-readiness" style="margin-bottom:12px">
+        <div class="card-head" style="flex-wrap:wrap">
+          <h2 class="card-title">Dataset Readiness &amp; Capability Audit — "Proceed with Conditions"</h2>
+          <span class="chip Medium">Good Foundation · Honest Predictive Scope</span>
+        </div>
+        <div class="grid g-2" style="margin-bottom:10px">
+          <div class="sub-tile">
+            <div class="section-kicker" style="margin-bottom:6px">Dataset 1: SCAD South Africa (1,133 Events · 1990–2017)</div>
+            <table class="data-table" id="rd-scad"></table>
+          </div>
+          <div class="sub-tile">
+            <div class="section-kicker" style="margin-bottom:6px">Dataset 2: SASM Twitter Corpus (803,563 Records · 2015–2016)</div>
+            <table class="data-table" id="rd-sasm"></table>
+          </div>
+        </div>
+        <div class="grid g-2">
+          <div class="sub-tile" style="border-left:3px solid var(--low)">
+            <div class="section-kicker" style="color:var(--low);margin-bottom:4px">Supported by Current Evidence</div>
+            <ul id="rd-can" style="margin:0;padding-left:16px;font-size:12px"></ul>
+          </div>
+          <div class="sub-tile" style="border-left:3px solid var(--crit)">
+            <div class="section-kicker" style="color:var(--crit);margin-bottom:4px">Not Claimed Without Live Institutional &amp; Sasria Loss Data</div>
+            <ul id="rd-cannot" style="margin:0;padding-left:16px;font-size:12px"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Privacy & Responsible AI Guardrails -->
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-head">
+          <h2 class="card-title">Privacy-by-Design &amp; Responsible AI Safeguards</h2>
+          <span class="chip Low">16 Identifier Columns Stripped</span>
+        </div>
+        <div class="grid g-3">
+          <div class="sub-tile">
+            <div class="section-kicker">01 · De-Identification</div>
+            <div style="font-weight:700;margin:2px 0">Zero Individual Profiling</div>
+            <div class="small mut">User IDs, screen names, <span class="mono">@handles</span>, follower counts &amp; avatars are dropped before modelling.</div>
+          </div>
+          <div class="sub-tile">
+            <div class="section-kicker">02 · Aggregation Floor</div>
+            <div style="font-weight:700;margin:2px 0">Institution-Day Minimum Unit</div>
+            <div class="small mut">Risk indicators exist strictly at the aggregated campus-day level (7,854 campus-days).</div>
+          </div>
+          <div class="sub-tile">
+            <div class="section-kicker">03 · Context Discrimination</div>
+            <div style="font-weight:700;margin:2px 0">0% Benign-Keyword False Alarms</div>
+            <div class="small mut">Maintenance shutdowns, exam schedules &amp; sanctioned marches are distinguished from blockades.</div>
+          </div>
+          <div class="sub-tile">
+            <div class="section-kicker">04 · Auditability</div>
+            <div style="font-weight:700;margin:2px 0">Published Linear Weights</div>
+            <div class="small mut">No black-box scoring: transparent <span class="mono">0.40E + 0.25V + 0.20N + 0.15H</span> formula &amp; word coefficients.</div>
+          </div>
+          <div class="sub-tile">
+            <div class="section-kicker">05 · Governance</div>
+            <div style="font-weight:700;margin:2px 0">Mandatory Human Review</div>
+            <div class="small mut">Alerts route to Student Affairs and SRCs for dialogue — never to automated discipline.</div>
+          </div>
+          <div class="sub-tile">
+            <div class="section-kicker">06 · Data Hygiene Audit</div>
+            <div style="font-weight:700;margin:2px 0">14,728 → 14,290 Verified Posts</div>
+            <div class="small mut">360 duplicates &amp; 78 blanks removed; 2,502 posts spell-repaired (100% self-test restoration).</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Literature Base -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Research &amp; Policy Literature Foundation</h2>
+        </div>
+        <div class="grid g-3">
+          <div class="sub-tile">
+            <div style="display:flex;justify-content:space-between"><b>Omodan (2023) · SAGE Open</b><a href="https://doi.org/10.1177/21582440231218775" target="_blank" rel="noopener" class="mono small" style="color:var(--accent-2)">DOI</a></div>
+            <div class="small mut" style="margin-top:4px">Establishes socioeconomic inequality and communication breakdown as root drivers of SA university unrest.</div>
+          </div>
+          <div class="sub-tile">
+            <div style="display:flex;justify-content:space-between"><b>Greeff et al. (2021) · SAJHE</b><a href="https://doi.org/10.20853/35-4-4219" target="_blank" rel="noopener" class="mono small" style="color:var(--accent-2)">DOI</a></div>
+            <div class="small mut" style="margin-top:4px">Documents first-year student trauma during #FeesMustFall clashes, motivating early welfare &amp; awareness support.</div>
+          </div>
+          <div class="sub-tile">
+            <div style="display:flex;justify-content:space-between"><b>HSRC / Luescher (2025) &amp; DHET</b><a href="https://hsrc.ac.za/news/equitable-education-and-economies/why-the-violence-exploring-how-south-african-student-protesters-explain-violent-resistance/" target="_blank" rel="noopener" class="mono small" style="color:var(--accent-2)">Link</a></div>
+            <div class="small mut" style="margin-top:4px">Grounds ethical separation between peaceful activism, disruption &amp; violence; DHET R32.79M repair report.</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <footer class="site-footer">
+      <div style="display:flex;align-items:center;gap:10px">
+        <img src="/static/logo-mark.png" alt="CampusAccompany AI Emblem" width="26" height="26" class="logo-on-light">
+        <img src="/static/logo-mark-dark.png" alt="CampusAccompany AI Emblem" width="26" height="26" class="logo-on-dark">
+        <span><b style="color:var(--ink)">CampusAccompany AI</b> · Student Dialogue &amp; Early Insights · Group: The Overfitters (UNISA)</span>
+      </div>
+      <div class="mono">DIRISA Student Datathon 2026 · Aggregate Decision Support Only · Zero Student Profiling</div>
+    </footer>
+
+  </main>
+
+  <!-- Floating Guided Demo Presenter Dock -->
+  <aside id="demo-dock" class="demo-dock" aria-live="polite">
+    <div class="demo-progress" id="demo-prog"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:240px">
+        <img src="/static/logo-mark-dark.png" alt="" width="34" height="34" style="flex-shrink:0">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:2px">
+            <span class="meta-tag" style="background:rgba(6,182,212,0.16);border-color:#06b6d4;color:#22d3ee" id="demo-step-tag">STEP 1 / 7</span>
+            <strong id="demo-title" style="font-size:13.5px">—</strong>
+          </div>
+          <div id="demo-desc" style="font-size:12px;color:#cbd5e1">—</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="mast-btn" onclick="demoPrev()">Prev</button>
+        <button class="mast-btn" id="demo-pause-btn" onclick="demoTogglePause()">Pause</button>
+        <button class="demo-btn" onclick="demoNext()">Next Step</button>
+        <button class="mast-btn" onclick="stopGuidedDemo()">Exit</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Modal: Log Stakeholder Dialogue Item -->
+  <div id="collab-modal" class="modal-backdrop" onclick="if(event.target===this)closeCollabModal()">
+    <div class="modal">
+      <div class="card-head">
+        <div style="display:flex;align-items:center;gap:8px">
+          <img src="/static/logo-mark.png" alt="" width="22" height="22" class="logo-on-light">
+          <img src="/static/logo-mark-dark.png" alt="" width="22" height="22" class="logo-on-dark">
+          <h2 class="card-title" style="color:var(--ink)">Log Collaborative Dialogue Action</h2>
+        </div>
+        <button class="seg-btn" onclick="closeCollabModal()">Close</button>
+      </div>
+      <div class="grid" style="gap:10px">
+        <div class="grid g-2">
+          <div>
+            <label class="small mut" style="display:block;margin-bottom:3px;font-weight:600">Institution</label>
+            <select id="m-campus" style="width:100%"></select>
+          </div>
+          <div>
+            <label class="small mut" style="display:block;margin-bottom:3px;font-weight:600">Stakeholder Group</label>
+            <select id="m-role" style="width:100%">
+              <option value="SRC">SRC Leadership</option>
+              <option value="Student Affairs">Student Affairs</option>
+              <option value="University Management">University Management</option>
+              <option value="Campus Security">Campus Security (Safety Planning)</option>
+              <option value="Sasria">Sasria Risk Advisory</option>
+              <option value="DHET">DHET / NSFAS Liaison</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid g-2">
+          <div>
+            <label class="small mut" style="display:block;margin-bottom:3px;font-weight:600">Grievance Theme</label>
+            <select id="m-topic" style="width:100%">
+              <option>Registration</option>
+              <option>NSFAS / funding</option>
+              <option>Residence</option>
+              <option>Historical debt</option>
+              <option>Fees</option>
+              <option>Safety &amp; security</option>
+              <option>Wi-Fi / ICT</option>
+              <option>Food</option>
+            </select>
+          </div>
+          <div>
+            <label class="small mut" style="display:block;margin-bottom:3px;font-weight:600">Risk Band</label>
+            <select id="m-prio" style="width:100%">
+              <option value="Medium">Medium (48h FAQ)</option>
+              <option value="High" selected>High (24h SRC Table)</option>
+              <option value="Critical">Critical (Immediate)</option>
+              <option value="Low">Low (Routine)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="small mut" style="display:block;margin-bottom:3px;font-weight:600">Issue Summary</label>
+          <input type="text" id="m-title" style="width:100%" placeholder="e.g., Extend registration clearance window and open NSFAS helpdesk">
+        </div>
+        <div>
+          <label class="small mut" style="display:block;margin-bottom:3px;font-weight:600">Agreed Action / Next Step</label>
+          <input type="text" id="m-note" style="width:100%" placeholder="e.g., Joint SRC &amp; Registrar session scheduled at 14:00">
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
+          <button class="btn btn-ghost" onclick="closeCollabModal()">Cancel</button>
+          <button class="btn" onclick="submitCollabItem()">Publish to Workflow</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/live-engine.js?v=1"></script>
+  <script src="/static/app.js?v=10"></script>
+</body>
+</html>
