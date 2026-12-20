@@ -1,0 +1,10 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  publish = "dist"
+  command = "echo 'Serving pre-built CampusAccompany AI bundle'"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

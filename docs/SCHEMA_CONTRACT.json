@@ -1,0 +1,404 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "contract_version": "1.0.0",
+  "project": "CampusAccompany AI (DIRISA Student Datathon 2026 - Team Overfitters)",
+  "workspace_root": "/home/bongamanzini/Downloads/campusaccompany",
+  "canonical_artifact_dir": "artifacts",
+  "privacy_invariants": {
+    "forbidden_pii_columns": [
+      "Tweet_ID",
+      "Tweet_permalink_path",
+      "status_id",
+      "User_ID",
+      "User_name",
+      "User_screen_name",
+      "User_image_url",
+      "User_created",
+      "User_followers",
+      "User_following",
+      "User_tweets",
+      "User_verified",
+      "Responses_to_tweeter",
+      "Mentions_of_tweeter",
+      "Location_fullname",
+      "User_location",
+      "User_timezone",
+      "Media_link"
+    ],
+    "handle_regex": "@\\w+",
+    "allowed_redaction_tokens": ["[redacted]", ""],
+    "forbidden_redaction_tokens": ["@user"],
+    "no_individual_student_profiling": true,
+    "no_exact_rand_payout_prediction": true
+  },
+  "shared_interface": {
+    "module": "src/campus_lib.py",
+    "campuses": ["UCT", "Wits", "UP", "UKZN", "Stellenbosch", "Rhodes", "UJ", "UWC", "CPUT", "UNISA", "UFS"],
+    "topics": [
+      "NSFAS / funding",
+      "Registration",
+      "Residence",
+      "Historical debt",
+      "Fees",
+      "Outsourcing",
+      "Decolonisation",
+      "Safety & security",
+      "Wi-Fi / ICT",
+      "Food",
+      "Exams"
+    ],
+    "emotions": ["anger", "frustration", "fear", "hope", "trust", "satisfaction", "urgency"],
+    "model_input_columns": ["clean_text", "log_rt", "log_fav", "log_resp", "is_rt", "n_hashtags", "has_media", "n_exclaim"],
+    "num_cols": ["log_rt", "log_fav", "log_resp", "is_rt", "n_hashtags", "has_media", "n_exclaim"],
+    "text_col": "clean_text",
+    "risk_weights": {"E": 0.4, "V": 0.25, "N": 0.2, "H": 0.15},
+    "bands": [[0, 25, "Low"], [25, 50, "Medium"], [50, 75, "High"], [75, 101, "Critical"]]
+  },
+  "artifacts": {
+    "artifacts/model.joblib": {
+      "format": "joblib",
+      "consumers": ["app/app.py", "scripts/build_netlify.py"],
+      "api": {
+        "method": "predict_proba",
+        "input_frame_builder": "campus_lib.model_frame(df)",
+        "input_columns": ["clean_text", "log_rt", "log_fav", "log_resp", "is_rt", "n_hashtags", "has_media", "n_exclaim"],
+        "output_shape": "(n_samples, 2)"
+      },
+      "build_netlify_nested_structure_lock": {
+        "root_type": "sklearn.calibration.CalibratedClassifierCV",
+        "outer_calibrated_classifier": "model.calibrated_classifiers_[0]",
+        "outer_calibrator_attrs": ["a_", "b_"],
+        "frozen_estimator_type": "sklearn.frozen.FrozenEstimator",
+        "pipeline_path": "model.calibrated_classifiers_[0].estimator.estimator",
+        "pipeline_steps": ["pre", "clf"],
+        "pre_column_transformer_keys": {
+          "w": "sklearn.feature_extraction.text.TfidfVectorizer (on clean_text)",
+          "c": "sklearn.feature_extraction.text.TfidfVectorizer (on clean_text)",
+          "num": "sklearn.preprocessing.StandardScaler (on NUM_COLS)"
+        },
+        "inner_clf_type": "sklearn.calibration.CalibratedClassifierCV",
+        "inner_clf_fold_estimator_type": "sklearn.svm.LinearSVC",
+        "inner_clf_fold_attrs": ["estimator.coef_", "estimator.intercept_", "calibrators[0].a_", "calibrators[0].b_"]
+      }
+    },
+    "artifacts/explainer.joblib": {
+      "format": "joblib",
+      "consumers": ["app/app.py", "scripts/build_netlify.py"],
+      "type": "sklearn.pipeline.Pipeline",
+      "named_steps": {
+        "tf": "sklearn.feature_extraction.text.TfidfVectorizer",
+        "lr": "sklearn.linear_model.LogisticRegression"
+      },
+      "required_attrs": ["named_steps['tf'].vocabulary_", "named_steps['tf'].idf_", "named_steps['lr'].coef_[0]"]
+    },
+    "artifacts/vocab.json": {
+      "format": "json",
+      "consumers": ["app/app.py", "scripts/build_netlify.py"],
+      "type": "array",
+      "items": {"type": "string", "invariant": "sorted lowercase vocabulary tokens for cl.SpellFixer"}
+    },
+    "artifacts/config.json": {
+      "format": "json",
+      "consumers": ["app/app.py", "scripts/build_netlify.py"],
+      "required_keys": {
+        "model": {"type": "string", "expected_value": "Linear SVM (calibrated)"},
+        "params": {"type": "object"},
+        "threshold": {"type": "number"},
+        "scaler": {
+          "type": "object",
+          "required_keys": {
+            "esc": "[float, float]",
+            "neg": "[float, float]",
+            "hist": "[float, float]",
+            "weights": {"E": 0.4, "V": 0.25, "N": 0.2, "H": 0.15}
+          }
+        },
+        "risk_cal": {
+          "type": "object",
+          "nullable": false,
+          "required_keys": {"coef": "number", "intercept": "number"},
+          "deterministic_fallback": {"coef": 4.333820618170455, "intercept": -4.802932114795955}
+        },
+        "band_rates": {
+          "type": "object",
+          "required_keys": ["Low", "Medium", "High", "Critical"],
+          "entry_schema": {"rate": "number|null", "n": "integer"}
+        },
+        "bands": {"type": "array", "expected_value": [[0, 25, "Low"], [25, 50, "Medium"], [50, 75, "High"], [75, 101, "Critical"]]},
+        "using_synthetic": {"type": "boolean"},
+        "test_metrics": {
+          "type": "object",
+          "required_keys": ["Precision", "Recall", "F1", "F2", "MCC", "Balanced_Acc", "PR_AUC", "ROC_AUC", "Brier"]
+        },
+        "global_rate": {"type": "number"},
+        "campuses": {
+          "type": "object",
+          "required_keys": ["UCT", "Wits", "UP", "UKZN", "Stellenbosch", "Rhodes", "UJ", "UWC", "CPUT", "UNISA", "UFS"],
+          "entry_schema": {"full": "string", "lat": "number", "lon": "number"}
+        },
+        "data_end": {"type": "string", "format": "YYYY-MM-DD"},
+        "train_cut": {"type": "string", "format": "YYYY-MM-DD"}
+      }
+    },
+    "artifacts/campus_day.csv": {
+      "format": "csv",
+      "consumers": ["app/app.py", "scripts/build_netlify.py"],
+      "primary_key": ["campus", "date"],
+      "required_columns": {
+        "campus": "string",
+        "date": "date (YYYY-MM-DD)",
+        "n": "integer",
+        "n_esc": "integer",
+        "n3": "number",
+        "esc3": "number",
+        "vol_z": "number",
+        "esc_rate3": "number",
+        "neg_rate3": "number",
+        "hist30": "number",
+        "E": "number [0,1]",
+        "V": "number [0,1]",
+        "N": "number [0,1]",
+        "H": "number [0,1]",
+        "risk": "number [0,100]",
+        "band": "string (Low|Medium|High|Critical)"
+      },
+      "optional_recommended_columns": {
+        "incident_next3": "integer (0|1)"
+      }
+    },
+    "artifacts/feed.csv": {
+      "format": "csv",
+      "consumers": ["app/app.py", "scripts/build_netlify.py"],
+      "required_columns": {
+        "Timestamp": "datetime",
+        "date": "date (YYYY-MM-DD)",
+        "campus": "string",
+        "clean_text": "string (PII-stripped)",
+        "p_esc": "number [0,1]",
+        "neg": "number [0,1]",
+        "topics": "string (pipe-delimited topic names or 'Other')",
+        "is_rt": "boolean",
+        "emo_anger": "number",
+        "emo_frustration": "number",
+        "emo_fear": "number",
+        "emo_hope": "number",
+        "emo_trust": "number",
+        "emo_satisfaction": "number",
+        "emo_urgency": "number",
+        "text": "string (@handles redacted with '[redacted]' or '', never '@user')"
+      },
+      "pii_constraints": {
+        "no_at_handles_in": ["text", "clean_text"],
+        "no_user_id_columns": true
+      }
+    },
+    "artifacts/events.csv": {
+      "format": "csv",
+      "consumers": ["app/app.py", "scripts/build_netlify.py"],
+      "freshness": "Must be overwritten on every notebook run",
+      "required_columns": {
+        "campus": "string (in cl.CAMPUSES)",
+        "date": "date (YYYY-MM-DD)"
+      },
+      "optional_columns": {
+        "damage": "integer (0|1)",
+        "est_cost_rm": "number",
+        "source": "string"
+      }
+    },
+    "artifacts/clean_tweets.pkl": {
+      "format": "pickle (pandas.DataFrame)",
+      "consumers": ["app/app.py", "scripts/build_netlify.py"],
+      "required_columns": {
+        "Timestamp": "datetime64",
+        "date": "datetime64",
+        "campus": "string",
+        "clean_text": "string",
+        "Actual_tweet": "string (@handles redacted with '[redacted]' or '', never '@user')",
+        "Retweets": "number",
+        "Favorites": "number",
+        "Responses": "number",
+        "is_rt": "bool",
+        "has_media": "bool",
+        "n_hashtags": "int",
+        "n_exclaim": "int",
+        "y": "int (0|1)",
+        "neg": "float",
+        "emo_hope": "float",
+        "emo_trust": "float",
+        "emo_satisfaction": "float",
+        "gt_kind": "string ('real' on real SASM rows; 'official'|'esc'|'complaint'|'hard'|'hope'|'news'|'chat' in synthetic mode)"
+      },
+      "forbidden_columns": [
+        "Tweet_ID",
+        "Tweet_permalink_path",
+        "status_id",
+        "User_ID",
+        "User_name",
+        "User_screen_name",
+        "User_image_url",
+        "User_created",
+        "User_followers",
+        "User_following",
+        "User_tweets",
+        "User_verified",
+        "Responses_to_tweeter",
+        "Mentions_of_tweeter",
+        "Location_fullname",
+        "User_location",
+        "User_timezone",
+        "Media_link"
+      ],
+      "pii_constraints": {
+        "no_at_handles_in": ["Actual_tweet", "raw_text", "clean_text"]
+      }
+    }
+  },
+  "app_endpoints_and_ui_inputs": {
+    "server": "app/app.py",
+    "routes": {
+      "GET /": {"returns": "HTML (app/templates/index.html)"},
+      "GET /api/meta": {
+        "returns": ["model", "threshold", "synthetic", "metrics", "dates", "campuses", "weights", "band_rates", "bands", "train_cut", "presets"]
+      },
+      "GET /api/overview": {
+        "query_params": {"date": "YYYY-MM-DD (clamped to [DATES[0], DATES[-1]])"},
+        "returns": ["date", "campuses", "summary", "alerts"]
+      },
+      "GET /api/campus/<name>": {
+        "path_params": {"name": "campus key in cl.CAMPUSES or CFG['campuses']"},
+        "query_params": {"date": "YYYY-MM-DD"},
+        "returns": ["campus", "full", "date", "risk", "risk_delta_48h", "p_inc3d", "band", "alert", "action", "brief", "operational", "comm_reception", "event_chain", "factors", "topics", "emotions", "posts", "insight", "n_posts_3d", "esc_share", "vol_z", "band_rate", "band_n", "timeline", "incidents"]
+      },
+      "GET /api/live_tick": {
+        "query_params": {"i": "optional integer index into LIVE_POOL"},
+        "returns": ["seq", "timestamp", "campus", "source", "role", "text", "p", "threshold", "flagged", "keyword_safe", "topics", "dominant_emotion"]
+      },
+      "GET /api/intelligence": {
+        "returns": ["topics", "monthly", "campaigns", "campus_summary", "band_rates", "sasm_audit", "scad_audit", "benchmarks", "readiness", "diagnostics"]
+      },
+      "GET /api/collaboration": {
+        "returns": ["items"]
+      },
+      "POST /api/collaboration": {
+        "json_body_create": {"mode": "create", "title": "string (required)", "campus": "campus key", "topic": "string", "role": "string", "priority": "Low|Medium|High|Critical", "note": "string"},
+        "json_body_advance": {"mode": "advance", "id": "string", "stage": "signal|review|dialogue|action|resolved", "role": "string", "note": "string"},
+        "returns": ["ok", "item", "items"]
+      },
+      "POST /api/analyze": {
+        "json_body": {"text": "string (required, max 600 chars)"},
+        "returns": ["p", "threshold", "flagged", "keyword_hit", "verdict", "note", "clean", "campus", "topics", "emotions", "up", "down"]
+      },
+      "GET /api/scenarios": {
+        "returns": ["scenarios", "campuses"]
+      },
+      "GET /api/scenario/<sid>": {
+        "path_params": {"sid": "scenario id in app/scenarios.py"},
+        "query_params": {"campus": "campus key (default UNISA)"},
+        "returns": ["id", "title", "campus", "threshold", "events"]
+      }
+    },
+    "ui_inputs": {
+      "date_slider_and_presets": "YYYY-MM-DD selected from META.dates range",
+      "campus_selector": "campus code in META.campuses (UCT, Wits, UP, UKZN, Stellenbosch, Rhodes, UJ, UWC, CPUT, UNISA, UFS)",
+      "nlp_analyzer_textarea": "free-text post (<=600 chars) submitted to POST /api/analyze",
+      "scenario_simulator_controls": "scenario id + campus code submitted to GET /api/scenario/<sid>?campus=<campus>",
+      "collaboration_board_form": "title, campus, topic, role, priority, note submitted to POST /api/collaboration"
+    }
+  },
+  "cleaned_datasets": {
+    "directory": "data/cleaned",
+    "datasets": {
+      "data/cleaned/scad_events_clean.csv": {
+        "source": "data/raw/scad/SCAD_South_Africa_Events.csv",
+        "provenance": "real_historical",
+        "primary_key": "eventid",
+        "dedup_rule": "sublocal == 1 (1,133 unique eventid)",
+        "issue_codebook": "SCAD v3.3 issue1 codes 1..14 (7 = Education)"
+      },
+      "data/cleaned/scad_ops_clean.csv": {
+        "source": "data/raw/scad/SCAD_OPs_South_Africa.csv",
+        "provenance": "real_historical",
+        "primary_key": "eventid",
+        "foreign_keys": {"eventid": "scad_events_clean.eventid (LEFT JOIN from Events)"},
+        "dedup_rule": "sublocal == 1 (1,086 unique eventid; 47 Events have no SCAD-OPs row)",
+        "notes": "actor1id/target1id encode domain 09 inside dotted codes e.g. 560.09"
+      },
+      "data/cleaned/scad_education_candidates_clean.csv": {
+        "source": "data/raw/scad/SCAD_South_Africa_Education_Candidates.csv",
+        "provenance": "real_historical",
+        "primary_key": "eventid",
+        "expected_rows": 20
+      },
+      "data/cleaned/scad_campus_events_2015_2016.csv": {
+        "source": "data/raw/scad/SCAD_South_Africa_Education_Candidates.csv",
+        "provenance": "real_historical_approx_bridge",
+        "primary_key": ["campus", "date"],
+        "required_columns": ["campus", "date", "eventid", "source"],
+        "notes": "Tagged source='SCAD_approx_bridge' mapping 2015-2016 SCAD education candidates to cl.CAMPUSES"
+      },
+      "data/cleaned/sasm_audit_summary.json": {
+        "source": "data/raw/sasm/SAMS2015_16.csv",
+        "provenance": "real_historical",
+        "required_keys": ["total_logical", "clean_loaded", "malformed_isolated", "unicode_anomalies", "exact_dups_removed", "id_dups_removed", "final_unique_rows"]
+      },
+      "data/cleaned/sasm_monthly_campus_summary.csv": {
+        "source": "data/raw/sasm/SAMS2015_16.csv",
+        "provenance": "real_historical",
+        "primary_key": ["year_month", "campus", "campaign"],
+        "pii_stripped": true
+      },
+      "data/cleaned/sasm_modeling_corpus.csv": {
+        "source": "data/raw/sasm/SAMS2015_16.csv",
+        "provenance": "real_historical",
+        "target_rows": "25000..35000 (target 30000, seed=42 stratified)",
+        "dedup_rule": "Extract numeric status ID from Tweet_permalink_path (/status/(\\d+)), falling back to Tweet_ID only when absent/unparseable; keep max Responses; drop temporary status_id before export",
+        "required_columns": ["Timestamp", "date", "Actual_tweet", "clean_text", "Retweets", "Favorites", "Responses", "is_rt", "has_media", "n_hashtags", "n_exclaim", "campus", "topics", "weak_label", "gt_kind", "neg", "emo_anger", "emo_frustration", "emo_fear", "emo_hope", "emo_trust", "emo_satisfaction", "emo_urgency"],
+        "pii_stripped": true,
+        "forbidden_columns": ["Tweet_ID", "Tweet_permalink_path", "status_id", "User_ID", "User_name", "User_screen_name", "User_image_url", "User_created", "User_followers", "User_following", "User_tweets", "User_verified", "Responses_to_tweeter", "Mentions_of_tweeter", "Location_fullname", "User_location", "User_timezone", "Media_link"]
+      },
+      "data/cleaned/protest_incidents_clean.csv": {
+        "source": "data/raw/datathon_sim/protest_incidents.csv",
+        "provenance": "datathon_simulation (synthetic_data=True)",
+        "primary_key": "event_id",
+        "foreign_keys": {
+          "primary_grievance_id": "student_grievances_clean.grievance_id",
+          "campus_id": "location_reference.campus_id"
+        },
+        "pre_event_columns": ["prior_engagement_held", "mediation_conducted", "event_start_date", "primary_grievance", "secondary_grievance", "event_type"],
+        "post_outcome_quarantined_columns": ["event_end_date", "agreement_reached", "property_damage_occurred", "damage_severity", "estimated_property_damage", "academic_disruption", "teaching_days_lost", "outcome_available_date"]
+      },
+      "data/cleaned/sasria_claims_by_event.csv": {
+        "source": "data/raw/datathon_sim/sasria_claims.csv",
+        "provenance": "datathon_simulation (synthetic_data=True)",
+        "primary_key": "event_id",
+        "foreign_keys": {"event_id": "protest_incidents_clean.event_id"},
+        "aggregation_rule": "Deduplicate on claim_line_id first (31,500 -> 30,000), then aggregate to event_id level to avoid 1:N/M:N join inflation",
+        "required_columns": ["event_id", "n_claim_lines", "n_claims", "claim_status_set", "asset_categories", "synthetic_data"],
+        "leakage_warning": "Post-outcome claim fields (claim_status, paid_claim_amount, incurred_claim_amount) must never be used as pre-event predictors"
+      },
+      "data/cleaned/student_grievances_clean.csv": {
+        "source": "data/raw/datathon_sim/student_grievances.jsonl",
+        "provenance": "datathon_simulation (synthetic_data=True)",
+        "primary_key": "grievance_id",
+        "foreign_keys": {
+          "campus_id": "location_reference.campus_id",
+          "related_event_id": "protest_incidents_clean.event_id (nullable retrospective)"
+        }
+      },
+      "data/cleaned/student_awareness_survey_clean.csv": {
+        "source": "data/raw/datathon_sim/student_awareness_survey.csv",
+        "provenance": "datathon_simulation (synthetic_data=True)",
+        "primary_key": "response_id",
+        "foreign_keys": {"campus_id": "location_reference.campus_id (quarantine UNKNOWN_CAM_*)"}
+      },
+      "data/cleaned/university_operations_clean.csv": {
+        "source": "data/raw/datathon_sim/university_operations.xlsx (sheet: Operations)",
+        "provenance": "datathon_simulation (synthetic_data=True)",
+        "primary_key": ["campus_id", "reporting_month"],
+        "foreign_keys": {"campus_id": "location_reference.campus_id"},
+        "as_of_join_key": "available_date"
+      }
+    }
+  }
+}

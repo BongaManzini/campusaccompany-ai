@@ -1,0 +1,1 @@
+docs/WORKSPACE_MANIFEST.md

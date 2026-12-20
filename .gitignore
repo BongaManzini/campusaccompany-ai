@@ -1,0 +1,9 @@
+.netlify
+.venv/
+__pycache__/
+*.pyc
+.env
+dist/
+UNISA_The_Overfitters_CampusAccompany_AI/
+*.zip
+*.sav

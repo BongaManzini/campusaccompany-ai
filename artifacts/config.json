@@ -1,0 +1,143 @@
+{
+  "model": "Linear SVM (calibrated)",
+  "params": {
+    "clf__estimator__C": "2.0"
+  },
+  "threshold": 0.10657621960434632,
+  "scaler": {
+    "esc": [
+      0.05014986802666308,
+      0.22492392740290654
+    ],
+    "neg": [
+      0.15,
+      0.25
+    ],
+    "hist": [
+      0.0,
+      7.0
+    ],
+    "weights": {
+      "E": 0.4,
+      "V": 0.25,
+      "N": 0.2,
+      "H": 0.15
+    }
+  },
+  "risk_cal": {
+    "coef": 0.6947731772180886,
+    "intercept": -5.894153031945172
+  },
+  "band_rates": {
+    "Low": {
+      "rate": 0.0025977774570645116,
+      "n": 6929
+    },
+    "Medium": {
+      "rate": 0.0136986301369863,
+      "n": 219
+    },
+    "High": {
+      "rate": 0.0,
+      "n": 95
+    },
+    "Critical": {
+      "rate": 0.0,
+      "n": 6
+    }
+  },
+  "bands": [
+    [
+      0,
+      25,
+      "Low"
+    ],
+    [
+      25,
+      50,
+      "Medium"
+    ],
+    [
+      50,
+      75,
+      "High"
+    ],
+    [
+      75,
+      101,
+      "Critical"
+    ]
+  ],
+  "using_synthetic": false,
+  "test_metrics": {
+    "Precision": 0.6906,
+    "Recall": 0.9242,
+    "F1": 0.7905,
+    "F2": 0.8656,
+    "MCC": 0.7884,
+    "Balanced_Acc": 0.9524,
+    "PR_AUC": 0.8628,
+    "ROC_AUC": 0.993,
+    "Brier": 0.0142
+  },
+  "global_rate": 0.05014986802666309,
+  "campuses": {
+    "UCT": {
+      "full": "University of Cape Town",
+      "lat": -33.958,
+      "lon": 18.461
+    },
+    "Wits": {
+      "full": "University of the Witwatersrand",
+      "lat": -26.192,
+      "lon": 28.03
+    },
+    "UP": {
+      "full": "University of Pretoria",
+      "lat": -25.753,
+      "lon": 28.229
+    },
+    "UKZN": {
+      "full": "University of KwaZulu-Natal",
+      "lat": -29.867,
+      "lon": 30.981
+    },
+    "Stellenbosch": {
+      "full": "Stellenbosch University",
+      "lat": -33.932,
+      "lon": 18.866
+    },
+    "Rhodes": {
+      "full": "Rhodes University",
+      "lat": -33.311,
+      "lon": 26.521
+    },
+    "UJ": {
+      "full": "University of Johannesburg",
+      "lat": -26.181,
+      "lon": 27.999
+    },
+    "UWC": {
+      "full": "University of the Western Cape",
+      "lat": -33.933,
+      "lon": 18.629
+    },
+    "CPUT": {
+      "full": "Cape Peninsula Univ. of Technology",
+      "lat": -33.931,
+      "lon": 18.64
+    },
+    "UNISA": {
+      "full": "University of South Africa",
+      "lat": -25.769,
+      "lon": 28.2
+    },
+    "UFS": {
+      "full": "University of the Free State",
+      "lat": -29.113,
+      "lon": 26.186
+    }
+  },
+  "data_end": "2016-12-31",
+  "train_cut": "2016-06-30"
+}

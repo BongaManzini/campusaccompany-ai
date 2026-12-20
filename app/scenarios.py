@@ -1,0 +1,66 @@
+"""Fictional, clearly-labelled simulation scenarios (posts and replies). Scored live by the real model in app.py.
+role: univ | src | student | news   - handles are generic on purpose; no real accounts are imitated."""
+SCENARIOS = {
+ "unisa_registration": dict(
+    title="Registration breakdown (escalating)", campus="{C}",
+    blurb="A registration delay turns into a threatened shutdown. Watch the replies and the risk meter.",
+    events=[
+     (1, "{C} Official (simulated)", "univ", "Registration for 2027 at {C} is delayed due to a system upgrade. Updates will follow. Thank you for your patience.", None),
+     (2, "Student A", "student", "Waited 3 hours on the portal and still nothing about registration", 1),
+     (3, "Student B", "student", "No communication from {C} again. Students are anxious and angry", 1),
+     (4, "Student C", "student", "pls respond, NSFAS allowances still not sorted. Three weeks now", 1),
+     (5, "Student D", "student", "Wi-Fi shutdown at {C} tonight for maintenance, ICT apologises for the inconvenience", None),
+     (6, "SRC (simulated)", "src", "The SRC has asked for an urgent meeting with {C} management on registration and NSFAS delays.", None),
+     (7, "Student E", "student", "Thank you SRC for engaging, hopeful about the agreement on NSFAS", 6),
+     (8, "Student F", "student", "Another day, another delay with registration. We are fed up at {C}", 1),
+     (9, "Student G", "student", "Still waiting for a response from management. This is unacceptable #FeesMustFall", 1),
+     (10, "Student H", "student", "Enough is enough. Meet at the main gate at 5 tomorrow, we are shutting {C} down until registration is fixed #FeesMustFall", None),
+     (11, "Student I", "student", "Class boycott from Monday at {C} until NSFAS pays. Spread the word", 10),
+     (12, "Student J", "student", "Block the gates at {C} tonight, no registration until management meets the SRC", 10),
+     (13, "Student K", "student", "regstration is a mess, we are done asking nicely. See you at the admin block tomorrow", 10),
+     (14, "{C} Official (simulated)", "univ", "Management invites the SRC and student leaders to an urgent dialogue today at 14:00. Registration deadline extended.", None),
+     (15, "Student L", "student", "Looking forward to the dialogue between {C} management and students on registration", 14),
+     (16, "News desk (simulated)", "news", "Students at {C} gathered peacefully today to raise concerns about registration", None),
+    ]),
+ "lawful_march": dict(
+    title="Lawful march and maintenance notice (no alert)", campus="{C}",
+    blurb="Posts contain words like 'march' and 'shutdown' but nobody is mobilising disruption. A keyword tool would false-alarm; the model should not.",
+    events=[
+     (1, "SRC (simulated)", "src", "Peaceful sanctioned march at {C} approved by management, safety marshals in place", None),
+     (2, "Student A", "student", "Good turnout planned, hope management listens to our concerns on historical debt", 1),
+     (3, "{C} Official (simulated)", "univ", "Wi-Fi shutdown at {C} tonight for maintenance, ICT apologises for the inconvenience", None),
+     (4, "Student B", "student", "March exam timetable for {C} is out, check the portal", None),
+     (5, "Student C", "student", "Study group will occupy the library 3rd floor tonight at {C}, bring snacks", None),
+     (6, "Student D", "student", "Honestly I would join a march if someone organised one at {C}", None),
+     (7, "Student E", "student", "Heard rumours of a shutdown at {C} but management says classes continue", None),
+     (8, "Student F", "student", "Thanks {C} for the quick reply about NSFAS, sorted for most students", None),
+    ]),
+ "wits_fees": dict(
+    title="Fee-increase wave (fast escalation)", campus="{C}",
+    blurb="A fee announcement triggers anger within minutes; mobilisation language appears early.",
+    events=[
+     (1, "{C} Official (simulated)", "univ", "Council has approved the fee increase for next year at {C}. Details on the website.", None),
+     (2, "Student A", "student", "The fee increase is unacceptable. We are fed up at {C}", 1),
+     (3, "Student B", "student", "Where do we find the money? Still waiting for NSFAS funding and now this", 1),
+     (4, "Student C", "student", "Shutdown {C} tomorrow. Nobody enters the gates until the fee increase is scrapped #FeesMustFall", 1),
+     (5, "Student D", "student", "We will occupy the Senate House until management listens #FeesMustFall", 4),
+     (6, "Student E", "student", "Tomorrow we boycott classes at {C}. Spread the word", 4),
+     (7, "{C} SRC (simulated)", "src", "The SRC rejects the fee increase and calls on management to meet students urgently.", None),
+     (8, "{C} Official (simulated)", "univ", "Management and SRC leaders will meet at 10:00 to discuss the fee increase.", None),
+     (9, "Student F", "student", "Thank you SRC, hopeful that talks bring progress", 7),
+    ]),
+ "res_nsfas_mediation": dict(
+    title="Residence & NSFAS bottleneck (early mediation)", campus="{C}",
+    blurb="Accommodation and allowance delays spark frustration; proactive SRC-Management mediation resolves tension before a shutdown.",
+    events=[
+     (1, "Student A", "student", "Residence allocation at {C} still not sorted. Students are sleeping in the library", None),
+     (2, "Student B", "student", "NSFAS meal allowances delayed again at {C}. Three weeks now and students are hungry", 1),
+     (3, "SRC (simulated)", "src", "SRC has logged an urgent accommodation & NSFAS grievance with {C} Student Affairs.", None),
+     (4, "Student C", "student", "Enough is enough, {C} must fix residence placement. Writing to the registrar today", 1),
+     (5, "Student D", "student", "If management ignores us again, we are shutting {C} down tomorrow morning until residence is allocated", None),
+     (6, "{C} Official (simulated)", "univ", "Statement: {C} Student Affairs and SRC opened emergency transit housing and fast-tracked NSFAS stipends today.", None),
+     (7, "SRC (simulated)", "src", "Joint task team confirmed: temporary res beds allocated tonight and allowance desk open until 20:00 at {C}.", 6),
+     (8, "Student E", "student", "Great news, residence placement resolved for stranded students at {C}. Relieved and grateful", 7),
+     (9, "Student F", "student", "Progress at {C} today. Thank you SRC and Student Affairs for listening early", 7),
+    ]),
+}
