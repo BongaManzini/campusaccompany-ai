@@ -1,76 +1,39 @@
 # CampusAccompany AI
 
-**Live Demo:** [https://campusaccompany-ai.netlify.app](https://campusaccompany-ai.netlify.app)
+**Discipline:** AI & Data Science
 
-> **CampusAccompany AI** is an early-warning and peace-building tool for South African universities — it listens to public student conversations online, spots rising frustration early, and gives university leaders and student leaders a clear plan to talk and fix problems before protests turn into campus shutdowns, injuries, or property damage.
+CampusAccompany AI is an early-warning and response-planning web app for South African universities. It analyzes public student discussions to spot rising frustration early, giving university leadership and student representatives a shared view of emerging grievances—such as NSFAS delays, fee blocks, or housing shortages—before disputes escalate into campus shutdowns.
 
----
+Live demo: https://campusaccompany-ai.netlify.app
 
-## 💡 The Big Idea: Why It Exists
+## What it does
 
-Most campus protests do not happen overnight. Students usually complain for days about real problems — delayed NSFAS allowances, fee blocks, nowhere to sleep, or long registration queues — and only shut down gates when they feel ignored.
+- **Historical Timeline (2015–2016):** Scrubs day-by-day through historical dates, including `#RhodesMustFall` and `#FeesMustFall`, or jumps to key events to replay how risk scores, maps, and response plans shift over time.
+- **Campus Traffic Light & Risk Scoring:** Monitors 11 South African universities (including Wits, UCT, UNISA, UKZN, UJ, UP, UWC, and CPUT) with a 0–100 risk score, the top active grievance topic, and a Green / Amber (respond within 24–48 hours) / Red (same-day leadership and SRC meeting) status.
+- **Campus & Surrounds Map:** Plots all 11 institutions with quick zoom views for Gauteng, the Western Cape, and a 2 km surrounding-area view. Highlights nearby roads, transit routes, shops, and off-campus residences (such as Braamfontein and Jan Smuts Ave near Wits, or Symphony Way between UWC and CPUT) as Safe, Caution, or In Danger, and flags spillover risk at neighboring campuses.
+- **3-Step Response Plan:** Pairs the primary grievance with a direct fix (such as opening an NSFAS clearance desk or pausing fee blocks during talks), assigns tasks across University Leaders, SRC, and Support & Safety, and lists relief desks and safe commuter access options.
+- **Action Board ("Who Does What"):** Tracks joint tasks across `New`, `Talking`, `Action Underway`, and `Resolved` stages for University Management, Student Affairs, SRC, Campus Safety, Sasria, and DHET.
+- **Student Rights & Support Directory:** Includes a peaceful assembly readiness checklist (peer marshals, designated memorandum recipient, 24–48 hour written reply commitment) and links to NSFAS/debt desks, emergency housing, food relief, 24/7 trauma counselling, and university ombud/legal clinics.
+- **Technical & NLP Views (`For Technical Users` menu):**
+  - **GIS & Risk Dashboard:** Ranks all 11 campuses, breaks down the 0–100 score (`escalation words + post volume spike + negative sentiment + recent protest history`), tracks sentiment after official announcements, plots a 75-day trend, and displays anonymized sample posts.
+  - **Live NLP & Tweet Lab:** Tests custom text or replays threads post-by-post to show context-aware classification over simple keyword matching (e.g., ignoring `"Wi-Fi shutdown tonight for maintenance"` while flagging `"Block the main gate tomorrow morning"`).
 
-Instead of waiting for a crisis (or sending in heavy security), **CampusAccompany AI** acts like a smoke alarm for student frustration, giving everyone time to sit down and solve the real issue early.
+## Validation
 
----
+The escalation model was validated against **803,563 South African protest tweets** and **1,133 historical conflict records**. Across the historical data, High and Critical alerts correspond to an **8x higher likelihood of campus disruption within the next 3 days** if no intervention occurs.
 
-## 🧭 Everything Inside the App
+## Stack
 
-### 1. Everyday Screens (Main Navbar)
+- **Frontend:** JavaScript, HTML, CSS (`index.html`, `static/`)
+- **Data:** Static dataset files (`data/`)
+- **Hosting:** Static deployment on Netlify (`_redirects`)
 
-#### 🕒 The Time Bar (Top of the Home Screen)
-* **What it does:** Lets you move forward and backward through real historical dates (2015–2016, including `#RhodesMustFall` and `#FeesMustFall`) or jump to key moments in one click.
-* **Why it’s there:** Shows how the warning light, map, and action plan react day-by-day as tension rises or calms down.
+## Running locally
 
-#### 🚦 The Campus Traffic Light (Home — Left Panel)
-Pick any of the **11 monitored South African universities** (such as Wits, UCT, UNISA, UKZN, UJ, UP, and others) and immediately see a glowing Traffic Light, a **worry score out of 100**, and the **#1 issue** students are talking about (*NSFAS funding, Tuition fees, Historical debt, Registration, Residence housing, Food, Safety*, etc.):
+There is no build step or package installation required. Serve the repository root over a local HTTP server so the browser can load files from `data/` and `static/`:
 
-| Status | Meaning | Recommended Response |
-| :--- | :--- | :--- |
-| 🟢 **Green (All calm)** | Normal everyday campus chatter. | Keep listening. |
-| 🟠 **Amber (Getting heated)** | Students are getting frustrated. | Explain what is being done or meet within **24–48 hours**. |
-| 🔴 **Red (Talk right now)** | High tension and shutdown talk. | Leaders and student reps meet **today** and open emergency help desks. |
+```bash
+python3 -m http.server 8000
+```
 
-#### 🗺️ The Map & Surrounding Areas in Danger (Home — Middle Panel)
-* **Interactive Campus View:** Shows all 11 universities on a map of South Africa, with quick zoom buttons for **Gauteng**, **Western Cape**, and **Surrounds** (a close-up 2 km neighbourhood view).
-* **Surrounding Danger Zones:** When tension rises on a campus, nearby streets, bus routes, shops, and off-campus student residences are affected too (for example, *Braamfontein* and *Jan Smuts Ave* around Wits, or *Symphony Way* shared between UWC and CPUT). The map highlights which surrounding areas are **Safe**, need **Caution**, or are **In Danger**, and warns if a neighbouring university nearby is also heating up.
-
-#### 🛠️ The 3-Step Solution Plan (Home — Right Panel)
-Right next to the traffic light and map, the app provides a plain-English response plan broken into `1 → 2 → 3` so nobody has to guess what to do:
-1. **Step 1 — Fix the Main Issue Early:** A practical fix matched to the exact problem students are upset about (e.g., opening a fast-track NSFAS clearance desk or pausing fee blocks during talks).
-2. **Step 2 — Who Works Together:** Assigns clear jobs side-by-side to **University Leaders**, **Student Leaders (SRC)**, and **Support & Safety** so nobody works alone.
-3. **Step 3 — Direct Student Help & Safe Access:** Shows which student relief desk to open right now and how to keep commuters and surrounding roads safe.
-
-#### 📋 Action Board ("Who Does What" Tab)
-* **Shared Workflow:** Moves tasks across stages (`New` → `Talking` → `Action Underway` → `Resolved`).
-* **Multi-Stakeholder Coordination:** Connects all six groups involved in campus stability:
-  1. University Management
-  2. Student Affairs
-  3. SRC (Student Leaders)
-  4. Campus Safety
-  5. Sasria (public risk insurer)
-  6. DHET (Department of Higher Education)
-* **One-Click Creation:** Add new joint action items directly from the Home solution panel.
-
-#### ⚖️ Student Rights & Help Tab
-Reminds everyone that **peaceful, unarmed protest is a protected constitutional right in South Africa** — anger or criticism online is never treated as a crime.
-* **Peaceful Assembly Readiness Checklist:** Ensures peer marshals, a designated leader to receive student memorandums, and a **24–48 hour written reply promise** are in place.
-* **Student Support Directory:** Connects struggling students directly to real help:
-  * NSFAS & Debt Desks
-  * Emergency Housing
-  * Food Relief
-  * 24/7 Trauma Counselling
-  * University Ombud / Legal Clinic
-
----
-
-### 2. Behind-the-Scenes Proof (`For Technical Users ▾` Menu)
-
-Kept neatly tucked in the navbar so everyday users aren't overwhelmed, while technical judges, researchers, and analysts can inspect the methodology and data:
-
-* **📊 GIS & Risk Dashboard:** The full analyst view showing all 11 universities ranked by risk, active alerts, a plain breakdown of how the **0–100 score** is calculated (*escalation words + jump in post volume + negative mood + recent protest history*), student sentiment reactions to official university announcements, a 75-day trend line, and sample anonymous posts.
-* **🧪 Live NLP & Tweet Lab (Smart Post Tester):** Paste any message or press **Play Thread** to watch a real campus story unfold post-by-post. Proves the model understands context rather than simple keyword matching:
-  * *"Wi-Fi shutdown tonight for maintenance"* → Correctly ignored as harmless.
-  * *"Block the main gate tomorrow morning"* → Triggers an early dialogue alert.
-* **📈 Model Proof & Statistics:** Validated on **803,563 real South African protest tweets** and **1,133 historical conflict records**, showing that when the tool raises a **High/Critical** alert, real campus disruptions are **8× more likely within the next 3 days** unless leaders intervene.
-* **🛡️ Data Audit &
+Then open `http://localhost:8000` in your browser.
